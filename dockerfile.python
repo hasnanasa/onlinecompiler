@@ -1,0 +1,16 @@
+
+FROM python:3.11-slim
+
+ENV PYTHONIOENCODING=utf-8
+ENV PYTHONUTF8=1
+
+RUN adduser --disabled-password --gecos '' coder
+
+# Switch to root to create the file, then give it to coder
+USER root
+RUN touch /home/coder/code.py && chown coder:coder /home/coder/code.py
+
+USER coder
+WORKDIR /home/coder
+
+ENTRYPOINT ["python", "-u", "/home/coder/code.py"]

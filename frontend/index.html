@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Online Python Compiler</title>
+    <style>
+        body { font-family: monospace; background: #1e1e2f; color: #eee; margin: 20px; }
+        textarea { width: 100%; height: 300px; background: #2d2d3a; color: #eee; border: 1px solid #555; padding: 10px; font-family: monospace; }
+        button { background: #4c9aff; border: none; padding: 10px 20px; color: white; margin-top: 10px; cursor: pointer; }
+        pre { background: #2d2d3a; padding: 10px; border-radius: 5px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🐍 Python Online Compiler</h1>
+    <textarea id="code" placeholder="Write your Python code here...">print("Hello, world!")</textarea><br>
+    <button id="runBtn">▶ Run</button>
+    <h3>Output / Error:</h3>
+    <pre id="output">Click Run to execute your code.</pre>
+
+    <script>
+        const runBtn = document.getElementById('runBtn');
+        const codeArea = document.getElementById('code');
+        const outputPre = document.getElementById('output');
+
+        runBtn.addEventListener('click', async () => {
+            const code = codeArea.value;
+            outputPre.innerText = '⏳ Running...';
+            try {
+                const BACKEND_URL = 'http://192.168.96.79:4000';   // because backend is on port 4000
+
+            const response = await fetch(`${BACKEND_URL}/run`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code })
+});
+                const data = await response.json();
+                if (data.error) {
+                    outputPre.innerText = `❌ Error:\n${data.error}`;
+                } else {
+                    outputPre.innerText = data.output || '(no output)';
+                }
+            } catch (err) {
+                outputPre.innerText = `❌ Network error: ${err.message}\nIs the backend running on port 4000?`;
+            }
+        });
+    </script>
+</body>
+</html>
